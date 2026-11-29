@@ -18,6 +18,9 @@ Rule added
 Rule added (v6)
 ```
 
+<img width="1920" height="1008" alt="image" src="https://github.com/user-attachments/assets/627aff21-74f8-4e13-999e-7d3519b2dd07" />
+
+
 ## ENCARGO 2: PORTAL DINAMICO CON PHP
 
 ### EJECUTAR PHP
@@ -27,6 +30,8 @@ sudo apt install php-fpm
 
 php -S localhost:8090
 ```
+
+
 
 ## ENCARGO 3: DATOS Y CLASIFICACION
 
@@ -52,6 +57,12 @@ Despues se ha creado la bbdd en el mariadb
 Se han introducido las tablas y valores
 
 Y se ha creado la conexion a la bbdd desde la extension
+
+<img width="1596" height="396" alt="image" src="https://github.com/user-attachments/assets/9f76ca22-4d3c-4555-87b8-0d424924f01f" />
+
+
+
+<img width="1920" height="1008" alt="image" src="https://github.com/user-attachments/assets/43c4cda0-b6b0-427e-bc07-929ce3b5ae4a" />
 
 ## ENCARGO 4: APLICACION JAVA
 
