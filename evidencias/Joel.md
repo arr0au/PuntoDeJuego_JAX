@@ -4,6 +4,8 @@
 
 ### INSTALAR APACHE 2
 
+En este primer encargo se ha instalado el servidor web Apache 2, comprobando que el servicio quede activo y habilitando el tráfico en el firewall ufw para poder servir la página web estática.
+
 ```bash
 sudo apt install apache2
 
@@ -24,6 +26,8 @@ Rule added (v6)
 
 ### EJECUTAR PHP
 
+Para añadir contenido dinámico, se ha instalado php-fpm y se ha levantado el servidor integrado en el puerto 8090, permitiendo que la web genere respuestas variables al recargar la página.
+
 ```bash
 sudo apt install php-fpm
 
@@ -33,6 +37,8 @@ php -S localhost:8090
 ## ENCARGO 3: DATOS Y CLASIFICACION
 
 ### INSTALAR MARIA DB
+
+En esta práctica se ha instalado y asegurado el gestor de bases de datos MariaDB, verificando que el servicio esté en ejecución para almacenar los datos del portal.
 
 ```bash
 sudo apt install mariadb-server
@@ -47,13 +53,10 @@ mariadb -u root -p
 
 ### BBDD
 
-He descargado la extension de MySQL en VSCode
+Para gestionar la base de datos de forma visual, se ha configurado la extensión de MySQL en VSCode:
 
-Despues se ha creado la bbdd en el mariadb
-
-Se han introducido las tablas y valores
-
-Y se ha creado la conexion a la bbdd desde la extension
+* Se ha creado la base de datos en MariaDB y establecido la conexión desde el editor.
+* Se han ejecutado las sentencias para crear las tablas e insertar los registros iniciales, comprobando posteriormente los datos almacenados.
 
 <img width="1596" height="396" alt="image" src="https://github.com/user-attachments/assets/9f76ca22-4d3c-4555-87b8-0d424924f01f" />
 
@@ -63,25 +66,35 @@ Y se ha creado la conexion a la bbdd desde la extension
 
 ### INSTALAR TOMCAT
 
+Para desplegar la aplicación web en Java, se ha instalado OpenJDK 21 junto con Apache Tomcat 10 y se ha creado su usuario de sistema dedicado tomcat.
+
 ```bash
 sudo apt install -y openjdk-21-jdk
 
 java -version
 
 sudo useradd -m -U -d /opt/tomcat -s /bin/false tomcat
-```
 
 sudo apt install tomcat10 tomcat10-admin -y
 
 dpkg -l | grep -i tomcat
+```
 
 #### CREAMOS UN USUARIO ESPECIFICO PARA TOMCAT
+
+Finalmente, se ha creado el usuario java_user en MariaDB con permisos sobre la base de datos puntdejoc para que la aplicación en Tomcat pueda leer y actualizar la información compartida con el portal PHP.
 
 ```sql
 CREATE USER 'java_user' @'localhost' IDENTIFIED BY '1234';
 GRANT ALL PRIVILEGES ON puntdejoc.* TO 'java_user' @'localhost';
 FLUSH PRIVILEGES;
 ```
+
+<img width="1914" height="681" alt="image" src="https://github.com/user-attachments/assets/f10d3e65-e115-4fb0-b6b5-808461b2fd2f" />
+
+<img width="1914" height="681" alt="image" src="https://github.com/user-attachments/assets/3dd5fe76-28d3-4aa9-ab7f-81aa2287bca4" />
+
+## ENCARGO 5: CONTENEDORES
 
 ### INSTALAR DOCKER Y PORTAINER
 
