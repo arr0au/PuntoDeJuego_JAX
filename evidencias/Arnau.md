@@ -37,14 +37,54 @@ Para no guardar contraseñas dentro del proyecto ni en Git, los datos de conexi�
 ### 1. Vista inicial en Java (`http://127.0.0.1:8080/tornejos/`)
 Al abrir la web de Java se muestran los torneos activos y las **6 partidas repartidas en 3 rondas** de la *Liga de demostración*. La partida 3 (*Ronda 2 · Aina / Cris*) empieza como **Pendiente**:
 
-![Vista inicial de torneos en Java](./img/java-tornejos-inicial.png)
+![Vista inicial de torneos en Java](./img_arnau/java-tornejos-inicial.png)
 
 ### 2. Guardar un resultado desde Java
 En la partida *Ronda 2 · Aina / Cris* se selecciona **Victoria del segundo** (`B`) y se pulsa **Guardar**. La aplicación guarda el cambio en MariaDB y muestra el mensaje de confirmación:
 
-![Resultado guardado en Java](./img/java-tornejos-guardado.png)
+![Resultado guardado en Java](./img_arnau/java-tornejos-guardado.png)
 
 ### 3. Comprobación en el portal PHP
 Al abrir la página de clasificación en PHP (`BD/public/index.php`), se ve que el cambio hecho desde Java se refleja al momento en la base de datos: **Cris** sube a **4 puntos** (1 victoria y 1 empate), seguido de **Aina** (3 puntos), **Dani** (1 punto) y **Biel** (0 puntos):
 
-![Clasificación actualizada en PHP con Cris a 4 puntos](./img/php-ranking-cris-4.png)
+![Clasificación actualizada en PHP con Cris a 4 puntos](./img_arnau/php-ranking-cris-4.png)
+
+Para arrancar todo junto, hay que encender el sistema de base de datos en este caso MariaDB, luego abrir el servidor php y finalmente ejecutar el script de catalina de Tomcat para utilizar la app de Java.
+
+## PRACTICA 5: DESPLIEGUE EN CONTENEDORES (DOCKER)
+
+En esta práctica se ha reproducido toda la aplicación de *Punto de Juego* usando contenedores Docker para que funcione igual en cualquier ordenador, sin mezclar datos con el sistema nativo.
+
+### Versiones e instalación
+- **Sistema:** Arch Linux (`Docker 29.10.0`, `Docker Compose 5.8.0`).
+- **Administración:** Portainer CE (`portainer/portainer-ce:latest`) en `https://localhost:9443` con su propio volumen `portainer_data`.
+- **Incidencia / decisión propia:**: Se copió la web estática personalizada del grupo a `Docker/estatica/` y se creó `Docker/.env` con contraseñas aleatorias, manteniendo `.env` fuera de Git.
+
+### 1. Primer contenedor: web estática (`8081`)
+Se levantó el contenedor `aea2-apache` (`httpd:2.4`) montando la carpeta `Docker/estatica/` en modo solo lectura en el puerto `127.0.0.1:8081`. Al entrar en `http://127.0.0.1:8081/` se ve la web estática del equipo:
+
+![Web estática en contenedor Apache 8081](./img_arnau/docker-estatica-8081.png)
+
+Después se detuvo y eliminó `aea2-apache` para dejar libre el puerto `8081` para Docker Compose.
+
+### 2. Arquitectura con Docker Compose (4 servicios)
+Con `compose.yaml` se levantaron 4 contenedores conectados a la red interna `aea2-contenedores_aplicacion`:
+- **`web`** (`httpd:2.4`, puerto `127.0.0.1:8081`): recibe las peticiones del navegador y envía los `.php` a `php:9000` 
+- **`php`** (`php:8.3-fpm` con `pdo_mysql`): ejecuta PHP y consulta MariaDB en `db:3306`.
+- **`java`** (`tomcat:10.1-jdk17-temurin`, puerto `127.0.0.1:8082/tornejos/`): sirve el `.war` de torneos y se conecta a `db:3306` con las credenciales pasadas por variables de entorno.
+- **`db`** (`mariadb:10.11`): guarda los datos en el volumen **`aea2-contenedores_dades`**,
+
+### 3. Pruebas de colaboración, logs, persistencia y fallos
+1. **Java → PHP:** Desde `http://127.0.0.1:8082/tornejos/` se registró **Victoria del segundo (`B`)** en la partida 3 (*Ronda 2 · Aina / Cris*):
+
+![Resultado guardado desde Java en Docker 8082](./img_arnau/docker-java-guardado.png)
+
+2. Al recargar `http://127.0.0.1:8081/`, el portal PHP mostró al instante la clasificación actualizada con **Cris a 4 puntos** (y `resultats.php` devolvió `403` porque la escritura está desactivada en PHP):
+
+![Clasificación PHP en Docker 8081 con Cris a 4 puntos](./img_arnau/docker-php-ranking-cris-4.png)
+
+3. **Logs de Apache (`web`):** Al visitar el portal se registraron las peticiones en los logs, por ejemplo `"GET / HTTP/1.1" 200` (página cargada bien) y `"GET /resultats.php HTTP/1.1" 403` (acceso bloqueado).
+4. **Persistencia (`down` y `up -d`):** Se ejecutó `docker compose down` (borra contenedores y red, pero **NO** el volumen `dades`) y después `docker compose up -d`. Al volver a entrar en `http://127.0.0.1:8081/`, Cris seguía con **4 puntos**.
+5. **Caída y recuperación de `db`:** Al parar solo la base de datos (`docker compose stop db`), PHP devolvió `503 Service Unavailable`. Al volver a arrancarla (`docker compose start db`), la web volvió a responder.
+
+

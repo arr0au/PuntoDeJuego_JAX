@@ -29,6 +29,13 @@ try {
 </head>
 
 <body>
+    <nav>
+        <form action="../../index.html" method="get"><button type="submit">Inicio</button></form>
+        <form action="../../activitats.html" method="get"><button type="submit">Actividades</button></form>
+        <form action="../../torneig.html" method="get"><button type="submit">Torneo</button></form>
+        <form action="../../BD/public/index.php" method="get"><button type="submit">Portal BD</button></form>
+        <form action="http://127.0.0.1:8080/tornejos/" method="get"><button type="submit">Torneos (Java)</button></form>
+    </nav>
     <h1>Actividades de Punto de Juego</h1>
     <?php if (!$activitats): ?>
         <p>No hay actividades publicadas.</p>

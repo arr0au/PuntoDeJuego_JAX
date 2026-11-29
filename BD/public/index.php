@@ -23,6 +23,13 @@ try {
 </head>
 
 <body>
+    <nav>
+        <form action="../../index.html" method="get"><button type="submit">Inicio</button></form>
+        <form action="../../activitats.html" method="get"><button type="submit">Actividades</button></form>
+        <form action="../../torneig.html" method="get"><button type="submit">Torneo</button></form>
+        <form action="../../php/public/index.php" method="get"><button type="submit">Activitats PHP</button></form>
+        <form action="http://127.0.0.1:8080/tornejos/" method="get"><button type="submit">Torneos (Java)</button></form>
+    </nav>
     <h1>Punto de Juego</h1>
     <h2>Actividades</h2>
     <?php foreach ($activitats as $a): ?><article>
@@ -43,6 +50,7 @@ try {
         <?php foreach ($ranking as $r): ?><tr><?php foreach (['posicio', 'alias', 'jugades', 'victories', 'empats', 'derrotes', 'punts'] as $key): ?><td><?= h((string)$r[$key]) ?></td><?php endforeach; ?></tr><?php endforeach; ?>
     </table>
     <p><a href="resultats.php">Laboratorio local: registrar resultados</a></p>
+    <form action="http://127.0.0.1:8080/tornejos/" method="get"><button type="submit">Ir a Tornejos</button></form>
 </body>
 
 </html>
