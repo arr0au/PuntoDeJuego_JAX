@@ -4,6 +4,8 @@ Sistema Operativo: Zorin OS
 
 ## ENCARGO 1: PAGINA ESTATICA
 
+<img width="218" height="142" alt="image" src="https://github.com/user-attachments/assets/eb13004c-daa7-4e79-bee7-23f6ac9e8443" />
+
 ### INSTALAR APACHE 2
 
 En este primer encargo se ha instalado el servidor web Apache 2, comprobando que el servicio quede activo y habilitando el tráfico en el firewall ufw para poder servir la página web estática.
@@ -26,6 +28,8 @@ Rule added (v6)
 
 ## ENCARGO 2: PORTAL DINAMICO CON PHP
 
+<img width="260" height="253" alt="image" src="https://github.com/user-attachments/assets/c1097162-2bf3-403f-b1a8-168f9e4c6506" />
+
 ### EJECUTAR PHP
 
 Para añadir contenido dinámico, se ha instalado php-fpm y se ha levantado el servidor integrado en el puerto 8090, permitiendo que la web genere respuestas variables al recargar la página.
@@ -37,6 +41,8 @@ php -S localhost:8090
 ```
 
 ## ENCARGO 3: DATOS Y CLASIFICACION
+
+<img width="297" height="452" alt="image" src="https://github.com/user-attachments/assets/9e10cf02-1fad-4915-9302-3212f803d4a3" />
 
 ### INSTALAR MARIA DB
 
@@ -65,6 +71,8 @@ Para gestionar la base de datos de forma visual, se ha configurado la extensión
 <img width="1920" height="1008" alt="image" src="https://github.com/user-attachments/assets/43c4cda0-b6b0-427e-bc07-929ce3b5ae4a" />
 
 ## ENCARGO 4: APLICACION JAVA
+
+<img width="291" height="672" alt="image" src="https://github.com/user-attachments/assets/0cd90d01-509c-43a8-ba77-fbaa10a6a42b" />
 
 ### INSTALAR TOMCAT
 
@@ -105,6 +113,8 @@ En esta imagen se puede ver como se ha actualizado la tabla
 <img width="1920" height="940" alt="image" src="https://github.com/user-attachments/assets/8174551b-7f21-4548-b832-64afef3cb46a" />
 
 ## ENCARGO 5: CONTENEDORES
+
+<img width="288" height="307" alt="image" src="https://github.com/user-attachments/assets/3c31be59-6a66-4034-9e83-e85230493dba" />
 
 ### Instalación
 - Docker, Compose y Portainer instalados con el sh de Alicia.
