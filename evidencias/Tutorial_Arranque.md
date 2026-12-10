@@ -1,10 +1,10 @@
-# 🚀 Tutorial: Cómo arrancar cada parte de Punto de Juego
+# Tutorial: Cómo arrancar cada parte de Punto de Juego
 
 Esta guía explica **paso a paso y sin rodeos** cómo poner en marcha cada etapa del proyecto (`./PuntDeJocJAX`), qué necesitas tener encendido en cada caso y en qué dirección web verlo.
 
 ---
 
-## 🗺️ Mapa rápido: ¿Qué quieres arrancar hoy?
+## Mapa rápido: ¿Qué quieres arrancar hoy?
 
 Antes de tocar la terminal, mira esta tabla para ir directo a lo que buscas:
 
@@ -17,11 +17,11 @@ Antes de tocar la terminal, mira esta tabla para ir directo a lo que buscas:
 | **5. App Java (Tomcat)** | `./PuntDeJocJAX/Java/` | Panel para cambiar resultados de partidas | `http://127.0.0.1:8080/tornejos/` | ✅ Sí (MariaDB) |
 | **6. Todo en Docker ⭐** | `./PuntDeJocJAX/Docker/` | Levanta Apache + PHP + MariaDB + Java de golpe | PHP: `127.0.0.1:8081`<br>Java: `127.0.0.1:8082/tornejos/` | ✅ Incluida sola |
 
-> 💡 **Consejo rápido:** Si solo quieres ver **todo el proyecto funcionando junto** sin instalar ni configurar servidores en tu sistema, salta directamente al **[Paso 6: Arrancar todo con Docker](#-6-modo-todo-en-uno-con-docker-el-más-fácil)**.
+>  **Consejo rápido:** Si solo quieres ver **todo el proyecto funcionando junto** sin instalar ni configurar servidores en tu sistema, salta directamente al **[Paso 6: Arrancar todo con Docker](#-6-modo-todo-en-uno-con-docker-el-más-fácil)**.
 
 ---
 
-## 🧱 1. Web Estática (Etapa 1)
+##  1. Web Estática (Etapa 1)
 
 Es la primera versión del portal (`index.html`, `activitats.html`, `torneig.html`). No usa base de datos ni código de servidor.
 
@@ -41,7 +41,7 @@ Es la primera versión del portal (`index.html`, `activitats.html`, `torneig.htm
 
 ---
 
-## 🐘 2. Web Dinámica con PHP sin Base de Datos (Etapa 2)
+##  2. Web Dinámica con PHP sin Base de Datos (Etapa 2)
 
 Está en la carpeta `php/`. Genera la lista de actividades desde un array de PHP y muestra la **hora exacta del servidor** (cambia cada vez que recargas con `F5`).
 
@@ -50,7 +50,7 @@ Está en la carpeta `php/`. Genera la lista de actividades desde un array de PHP
 cd ./PuntDeJocJAX/php
 php -S 127.0.0.1:8090 -t public
 ```
-👉 Abre **`http://127.0.0.1:8090`**. Recarga la página y verás cómo cambia el reloj. *(Apágalo con `Ctrl + C`)*.
+ Abre **`http://127.0.0.1:8090`**. Recarga la página y verás cómo cambia el reloj. *(Apágalo con `Ctrl + C`)*.
 
 ### Opción B: Con Apache + PHP-FPM (despliegue oficial del encargo)
 1. Asegúrate de tener activos **Apache** y **PHP-FPM**:
@@ -66,7 +66,7 @@ php -S 127.0.0.1:8090 -t public
 
 ---
 
-## 🗄️ 3. Base de Datos MariaDB + Portal PHP con Clasificación (Etapa 3)
+## 3. Base de Datos MariaDB + Portal PHP con Clasificación (Etapa 3)
 
 Está en la carpeta `BD/`. Aquí la web deja de tener datos fijos y pasa a calcular la clasificación del torneo leyendo las partidas reales desde **MariaDB** (`puntdejoc`).
 
@@ -102,13 +102,13 @@ Está en la carpeta `BD/`. Aquí la web deja de tener datos fijos y pasa a calcu
   cd ./PuntDeJocJAX/BD
   DB_HOST=127.0.0.1 DB_PORT=3306 DB_USER=portal_lectura DB_PASSWORD=1234 ALLOW_LAB_WRITE=0 php -S 127.0.0.1:8091 -t public
   ```
-  👉 Abre **`http://127.0.0.1:8091`**. Verás el ranking calculado en vivo (*Aina 3 pts, Cris 1 pt, Dani 1 pt, Biel 0 pts*).
+   Abre **`http://127.0.0.1:8091`**. Verás el ranking calculado en vivo (*Aina 3 pts, Cris 1 pt, Dani 1 pt, Biel 0 pts*).
 
 * **Modo Apache + PHP-FPM:** Publica `BD/public/` en Apache (manteniendo `BD/src/` un nivel por encima, fuera de la raíz pública) y define las variables `env[DB_HOST]`, `env[DB_PORT]`, `env[DB_USER]` y `env[DB_PASSWORD]` en la configuración del pool de `php-fpm`, reiniciando después `php-fpm`.
 
 ---
 
-## 🟢 4. API REST y Cliente en Node.js (Ampliación `BD/api-js`)
+##  4. API REST y Cliente en Node.js (Ampliación `BD/api-js`)
 
 Una alternativa moderna al portal PHP: un servidor **Node.js** que consulta la misma base de datos MariaDB, devuelve datos en formato **JSON** y los pinta en el navegador usando `fetch()`.
 
@@ -139,14 +139,14 @@ Una alternativa moderna al portal PHP: un servidor **Node.js** que consulta la m
    npm start
    ```
 5. Prueba las dos direcciones en el navegador:
-   * 🖥️ **Web cliente:** **`http://127.0.0.1:3000/`**
-   * 📦 **JSON puro de la API:** **`http://127.0.0.1:3000/api/actividades`**
+   *  **Web cliente:** **`http://127.0.0.1:3000/`**
+   * **JSON puro de la API:** **`http://127.0.0.1:3000/api/actividades`**
 
 *(Truco: puedes lanzar los tests automáticos sin necesitar base de datos ejecutando `npm test`).*
 
 ---
 
-## ☕ 5. Aplicación Java de Torneos en Tomcat (Etapa 4)
+##  5. Aplicación Java de Torneos en Tomcat (Etapa 4)
 
 Está en `Java/tornejos.war`. Mientras que PHP **lee** la clasificación, esta app en Java sirve para **editar y guardar resultados de las partidas** en MariaDB.
 
@@ -175,14 +175,14 @@ Está en `Java/tornejos.war`. Mientras que PHP **lee** la clasificación, esta a
    sudo cp ./PuntDeJocJAX/Java/tornejos.war /var/lib/tomcat10/webapps/
    sudo systemctl restart tomcat10
    ```
-4. Abre en el navegador (⚠️ **usa `127.0.0.1`, no `localhost`, e incluye `/tornejos/`**):
-   👉 **`http://127.0.0.1:8080/tornejos/`**
+4. Abre en el navegador ( **usa `127.0.0.1`, no `localhost`, e incluye `/tornejos/`**):
+    **`http://127.0.0.1:8080/tornejos/`**
 
-> 🎯 **La prueba estrella:** Cambia el resultado de una partida en Java (`http://127.0.0.1:8080/tornejos/`), pulsa **Guardar**, y recarga el portal PHP del Paso 3. ¡Verás cómo cambian los puntos al instante!
+>  **La prueba estrella:** Cambia el resultado de una partida en Java (`http://127.0.0.1:8080/tornejos/`), pulsa **Guardar**, y recarga el portal PHP del Paso 3. ¡Verás cómo cambian los puntos al instante!
 
 ---
 
-## 🐳 6. Modo "Todo en Uno" con Docker (El más fácil)
+##  6. Docker
 
 Está en la carpeta `Docker/`. Es la joya del proyecto: levanta automáticamente **4 contenedores conectados entre sí** (`web` Apache, `php` PHP-FPM, `db` MariaDB y `java` Tomcat) con la base de datos ya rellena y sin tocar nada de tu ordenador.
 
@@ -211,7 +211,7 @@ Navegador ──► 127.0.0.1:8082/tornejos/ ──────────► [
    JAVA_DB_PASSWORD=$(openssl rand -hex 16)
    EOF
    ```
-   > ⚠️ **Muy importante:** `JAVA_DB_PASSWORD` **debe tener al menos 16 caracteres y solo letras y números** (sin guiones ni símbolos raros). Usar `openssl rand -hex 16` garantiza que funcione a la primera.
+   >  **Muy importante:** `JAVA_DB_PASSWORD` **debe tener al menos 16 caracteres y solo letras y números** (sin guiones ni símbolos raros). Usar `openssl rand -hex 16` garantiza que funcione a la primera.
 
 ### Paso 6.2: ¡Encender todo el ecosistema!
 Ejecuta desde `Docker/`:
@@ -224,8 +224,8 @@ sudo docker compose ps
 ```
 
 ### Paso 6.3: Entrar a las aplicaciones
-* 🏆 **Portal PHP (Clasificación):** 👉 **`http://127.0.0.1:8081/`**
-* ♟️ **Panel Java (Editar partidas):** 👉 **`http://127.0.0.1:8082/tornejos/`**
+*  **Portal PHP (Clasificación):**  **`http://127.0.0.1:8081/`**
+*  **Panel Java (Editar partidas):**  **`http://127.0.0.1:8082/tornejos/`**
 
 Prueba a cambiar la *Partida 3 (Aina / Cris)* a **Victoria del segundo (B)** en Java (`8082`) y recarga PHP (`8081`): verás a **Cris subir a 4 puntos**.
 
@@ -243,13 +243,13 @@ Prueba a cambiar la *Partida 3 (Aina / Cris)* a **Victoria del segundo (B)** en 
   ```bash
   sudo docker compose down -v
   ```
-  *(⚠️ El `-v` borra el volumen `dades` de la base de datos).*
+  *(El `-v` borra el volumen `dades` de la base de datos).*
 
 *(Nota: Si también quieres probar en Docker únicamente la **web estática** suelta como en la primera parte de la práctica 5, apaga antes Compose con `sudo docker compose down` para liberar el puerto `8081` y lanza: `sudo docker run -d --name aea2-apache -p 127.0.0.1:8081:80 --mount type=bind,source="$(pwd)/estatica",target=/usr/local/apache2/htdocs,readonly httpd:2.4`. Acuérdate de hacer `sudo docker rm -f aea2-apache` cuando termines).*
 
 ---
 
-## 🛠️ Solución rápida de problemas típicos (SOS)
+## Solución rápida de problemas típicos
 
 * ❌ **Error `Bind for 127.0.0.1:8081 failed: port is already allocated` en Docker**
   Tienes el contenedor de prueba `aea2-apache` (u otro proceso) ocupando el puerto `8081`. Bórralo con:
