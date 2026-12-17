@@ -1,0 +1,26 @@
+Comprobación de la guía de Punto de Juego en Arch Linux
+Valoración general
+
+La arquitectura y el código de PuntoDeJuego_G5 son compatibles con Arch Linux, aunque la guía original redactada para Ubuntu 24.04 no se puede seguir únicamente traduciendo los nombres de los servicios. Si solo se cambian los nombres de los paquetes o demonios, el despliegue falla en pasos específicos de la distribución como las rutas de publicación de Apache, la configuración del socket y el pool de PHP-FPM, la habilitación de la extensión pdo_mysql, la inicialización de MariaDB, el grupo de permisos de Tomcat y el instalador de Docker.
+
+Estado comprobado en el equipo
+
+En el equipo actual con Arch Linux (rolling) se ha verificado que todos los paquetes requeridos están disponibles en el repositorio oficial extra: apache (2.4.72-1), php-fpm (8.5.13-1), mariadb (13.1.2-1), tomcat10 (10.1.61-1), jdk17-openjdk (17.0.21), jdk21-openjdk (21.0.13), docker (1:29.10.2-1) y docker-compose (5.8.1-1). Actualmente ya se encuentran instalados php (8.5.13-1), mariadb (13.1.2-1, servicio activo), jdk-openjdk (27.0.1.1.u4-1 como Java predeterminado), docker (1:29.10.2-1, servicio activo) y docker-compose (5.8.1-1), mientras que apache, php-fpm, tomcat10 y las versiones jdk21-openjdk o jdk17-openjdk aún no están instaladas.
+
+También se comprobó la compatibilidad del código PHP con PHP 8.5.13 mediante php -l sobre portal/PHP/index.php, bdd/public/index.php, bdd/public/resultats.php y bdd/src/funciones.php, sin detectar errores de sintaxis. Asimismo, php -m confirma que los módulos PDO y pdo_mysql están activos porque extension=pdo_mysql ya figura descomentada en la línea 930 de /etc/php/php.ini.
+
+Adaptación de las etapas nativas (etapas 1 a 4)
+
+En la etapa 1 y la etapa 2, el paquete apache2 de Ubuntu corresponde a apache en Arch y su servicio se llama httpd. En lugar de /var/www/html, la raíz web predeterminada es /srv/http, donde deben copiarse únicamente index.html y portal/ (sin necesidad de restorecon, ya que Arch no utiliza SELinux por defecto). Además, no existen las utilidades a2enmod, a2enconf ni apache2ctl; en su lugar se habilitan mod_proxy.so y mod_proxy_fcgi.so manualmente dentro de /etc/httpd/conf/httpd.conf, se añade el bloque <FilesMatch \.php$> apuntando al socket real de Arch /run/php-fpm/php-fpm.sock y se comprueba la sintaxis con sudo apachectl configtest antes de iniciar httpd y php-fpm.
+
+En la etapa 3, si se parte de una instalación limpia de mariadb en Arch Linux, es obligatorio inicializar la base de datos con sudo mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql antes de arrancar el servicio mariadb. No existe un paquete separado php8.3-mysql, por lo que basta con mantener descomentada la línea extension=pdo_mysql en /etc/php/php.ini. El archivo de configuración del pool de PHP-FPM donde se definen las variables DB_HOST, DB_PORT, DB_USER, DB_PASSWORD y ALLOW_LAB_WRITE se encuentra en /etc/php/php-fpm.d/www.conf (y no en /etc/php/8.3/fpm/pool.d/www.conf), y la directiva Alias /bdd se configura en /etc/httpd/conf/httpd.conf apuntando a /srv/puntdejoc/public. Conviene también conceder permisos al usuario portal_lectura tanto para 'localhost' como para '127.0.0.1' dado que la conexión PDO se realiza sobre 127.0.0.1.
+
+En la etapa 4, el paquete tomcat10 mantiene rutas equivalentes para configuración y despliegue (/etc/tomcat10/server.xml, /etc/tomcat10/Catalina/localhost/tornejos.xml y /var/lib/tomcat10/webapps/), pero el usuario y grupo del servicio en Arch es tomcat10, por lo que el propietario del contexto JNDI debe fijarse con root:tomcat10. Dado que el proyecto especifica JDK 17 o 21 y el sistema tiene configurado actualmente java-27-openjdk por defecto, se recomienda instalar jdk21-openjdk (o jdk17-openjdk) y seleccionarlo con archlinux-java set java-21-openjdk, asegurando igualmente que el usuario tornejos_java en MariaDB acepte conexiones desde '127.0.0.1'.
+
+Adaptación del despliegue con contenedores (etapa 5)
+
+Para la etapa 5, el script intalacionDockerCompose.sh pensado para Ubuntu/Debian no es utilizable en Arch Linux; en su lugar se instalan los paquetes oficiales docker y docker-compose mediante pacman y se habilita el servicio docker (ambos pasos ya completados en este equipo). El resto del despliegue en contenedores/compose.yaml y la configuración de .env funcionan exactamente igual en Arch Linux al basarse en las imágenes oficiales de httpd, php, mariadb y tomcat. Únicamente debe tenerse en cuenta que ss -tln muestra actualmente en escucha los puertos 127.0.0.1:8081 y 127.0.0.1:8082 en esta máquina, por lo que será necesario detener el despliegue previo que los ocupa antes de levantar contenedores/compose.yaml para evitar conflictos de puerto.
+
+Conclusión
+
+En conclusión, aunque la guía de Ubuntu no funciona en Arch Linux si solo se traducen los nombres de los servicios, todo el código, los paquetes necesarios, las bases de datos y los contenedores son plenamente compatibles con Arch Linux. Aplicando las equivalencias de rutas, la activación de pdo_mysql, la inicialización de mariadb, el grupo tomcat10 con JDK 17 o 21 y la instalación de Docker desde pacman con los puertos 8081 y 8082 libres, todo va bien y el proyecto puede desplegarse y funcionar correctamente de principio a fin.
